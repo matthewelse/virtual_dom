@@ -73,7 +73,7 @@ val open_url : ?in_:Open_url_target.t -> string -> unit t
 
 (** For registering a handler for Viewport_changed events. Note that if this functor is
     called multiple times, each handler will see all of the events. *)
-module Define_visibility (VH : Visibility_handler) : sig end
+module Define_visibility (_ : Visibility_handler) : sig end
 
 module Expert : sig
   (** [handle t] looks up the [Handler.handle] function in the table of [Define]d

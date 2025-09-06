@@ -1,8 +1,7 @@
 (library
  (name virtual_dom_test)
+ (libraries virtual_dom core js_of_ocaml css_gen)
+ (inline_tests
+  (modes js))
  (preprocess
-  (pps js_of_ocaml-ppx ppx_jane ppx_html))
- (libraries core js_of_ocaml expect_test_helpers_core virtual_dom
-   virtual_dom_test_helpers css_gen
-   expect_test_helpers_core.expect_test_helpers_base
-   patdiff.expect_test_patdiff ui_effect))
+  (pps ppx_jane js_of_ocaml-ppx ppx_expect)))
