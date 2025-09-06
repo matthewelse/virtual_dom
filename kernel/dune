@@ -1,0 +1,4 @@
+(library
+ (name virtual_dom_kernel)
+ (public_name virtual_dom.kernel)
+ (libraries core sexplib ui_effect css_gen))
