@@ -230,4 +230,78 @@ module Make (Deps : Attr_intf.Attr_deps) = struct
     match attr with
     | Many [] | Many_without_merge { attrs = []; _ } -> Deps.Raw_attrs.create ()
     | attr -> to_raw_list [attr]
+
+  (* Platform-independent HTML attribute convenience functions *)
+  let autofocus ~(here : [%call_pos]) = function
+    | true -> create ~here "autofocus" ""
+    | false -> empty
+
+  let checked = create ~here:[%here] "checked" ""
+  let checked_prop ~(here : [%call_pos]) b = bool_property ~here "checked" b
+  let disabled = create ~here:[%here] "disabled" ""
+  let disabled' b = if b then disabled else empty
+  let hidden = create ~here:[%here] "hidden" ""
+  let selected = create ~here:[%here] "selected" ""
+  let readonly = create ~here:[%here] "readonly" ""
+  let inert = create ~here:[%here] "inert" ""
+  let open_ = create ~here:[%here] "open" ""
+
+  let id ~(here : [%call_pos]) s = create ~here "id" s
+  let name ~(here : [%call_pos]) s = create ~here "name" s
+  let href ~(here : [%call_pos]) s = create ~here "href" s
+  let rel ~(here : [%call_pos]) s = create ~here "rel" s
+  let label ~(here : [%call_pos]) s = create ~here "label" s
+  let allow ~(here : [%call_pos]) s = create ~here "allow" s
+  let for_ ~(here : [%call_pos]) s = create ~here "for" s
+  let type_ ~(here : [%call_pos]) s = create ~here "type" s
+  let value ~(here : [%call_pos]) s = create ~here "value" s
+  let placeholder ~(here : [%call_pos]) s = create ~here "placeholder" s
+  let alt ~(here : [%call_pos]) s = create ~here "alt" s
+  let title ~(here : [%call_pos]) s = create ~here "title" s
+  let src ~(here : [%call_pos]) s = create ~here "src" s
+  let target ~(here : [%call_pos]) s = create ~here "target" s
+  let role ~(here : [%call_pos]) s = create ~here "role" s
+  let value_prop ~(here : [%call_pos]) s = string_property ~here "value" s
+
+  let tabindex ~(here : [%call_pos]) x = create ~here "tabindex" (Int.to_string x)
+  let start ~(here : [%call_pos]) x = create ~here "start" (Int.to_string x)
+  let colspan ~(here : [%call_pos]) x = create ~here "colspan" (Int.to_string x)
+  let rowspan ~(here : [%call_pos]) x = create ~here "rowspan" (Int.to_string x)
+  let rows ~(here : [%call_pos]) x = create ~here "rows" (Int.to_string x)
+  let cols ~(here : [%call_pos]) x = create ~here "cols" (Int.to_string x)
+  let draggable ~(here : [%call_pos]) b = create ~here "draggable" (Bool.to_string b)
+
+  let min ~(here : [%call_pos]) x = create_float ~here "min" x
+  let max ~(here : [%call_pos]) x = create_float ~here "max" x
+  
+  (* Date functions need Core.Date - keep platform-independent by using string conversion *)
+  let min_date ~(here : [%call_pos]) (x : Date.t) = create ~here "min" (Date.to_string x)
+  let max_date ~(here : [%call_pos]) (x : Date.t) = create ~here "max" (Date.to_string x)
+  let min_date_time ~(here : [%call_pos]) (x : Date.t) = create ~here "min" (Date.to_string x ^ "T00:00")
+  let max_date_time ~(here : [%call_pos]) (x : Date.t) = create ~here "max" (Date.to_string x ^ "T23:59")
+
+  let classes' (set : Set.M(String).t) = Class (Set.to_list set)
+  let css_var ~name v = create ~here:[%here] ("--" ^ name) v
+
+  (* Multi-attribute utilities *)
+  module Multi = struct
+    type nonrec t = t list
+
+    let map_style ~(here : [%call_pos]) t ~f =
+      [ Many_only_merge_classes_and_styles
+          { attrs = t; map_styles = f; map_classes = Fn.id; here }
+      ]
+
+    let add_class ~(here : [%call_pos]) t c =
+      [ Many_only_merge_classes_and_styles
+          { attrs = t; map_styles = Fn.id; map_classes = (fun cs -> c :: cs); here }
+      ]
+
+    let add_style t s = map_style t ~f:(fun ss -> Css_gen.combine ss s)
+
+    let merge_classes_and_styles ~(here : [%call_pos]) t =
+      [ Many_only_merge_classes_and_styles
+          { attrs = t; map_styles = Fn.id; map_classes = Fn.id; here }
+      ]
+  end
 end

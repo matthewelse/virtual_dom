@@ -22,56 +22,10 @@ let string_property ~(here : [%call_pos]) name value = string_property ~here nam
 let bool_property ~(here : [%call_pos]) name value = bool_property ~here name value
 let many_without_merge ~(here : [%call_pos]) attrs = many_without_merge ~here attrs
 
-(* CSS and style convenience functions *)
+(* CSS and style convenience functions that are not in kernel *)
 let style css = Style css
 let class_ classname = Class [ classname ]
-let classes' classes = Class (Set.to_list classes)
 let classes classnames = Class classnames
-let id ~(here : [%call_pos]) s = create ~here "id" s
-let name ~(here : [%call_pos]) s = create ~here "name" s
-let href ~(here : [%call_pos]) r = create ~here "href" r
-let rel ~(here : [%call_pos]) r = create ~here "rel" r
-let label ~(here : [%call_pos]) r = create ~here "label" r
-
-(* Common HTML attributes - copied from original *)
-let autofocus ~(here : [%call_pos]) = function
-  | true -> create ~here "autofocus" ""
-  | false -> empty
-
-let checked = create ~here:[%here] "checked" ""
-let checked_prop ~(here : [%call_pos]) b = bool_property ~here "checked" b
-let disabled = create ~here:[%here] "disabled" ""
-let disabled' b = if b then disabled else empty
-let hidden = create ~here:[%here] "hidden" ""
-let selected = create ~here:[%here] "selected" ""
-let readonly = create ~here:[%here] "readonly" ""
-
-let type_ ~(here : [%call_pos]) s = create ~here "type" s
-let value ~(here : [%call_pos]) s = create ~here "value" s
-let placeholder ~(here : [%call_pos]) s = create ~here "placeholder" s
-let alt ~(here : [%call_pos]) s = create ~here "alt" s
-let title ~(here : [%call_pos]) s = create ~here "title" s
-let src ~(here : [%call_pos]) s = create ~here "src" s
-let target ~(here : [%call_pos]) s = create ~here "target" s
-let role ~(here : [%call_pos]) r = create ~here "role" r
-let inert = create ~here:[%here] "inert" ""
-let allow ~(here : [%call_pos]) x = create ~here "allow" x
-let for_ ~(here : [%call_pos]) x = create ~here "for" x
-let value_prop ~(here : [%call_pos]) x = string_property ~here "value" x
-let tabindex ~(here : [%call_pos]) x = create ~here "tabindex" (Int.to_string x)
-let open_ = create ~here:[%here] "open" ""
-let start ~(here : [%call_pos]) x = create ~here "start" (Int.to_string x)
-let min ~(here : [%call_pos]) x = create_float ~here "min" x
-let max ~(here : [%call_pos]) x = create_float ~here "max" x
-let min_date ~(here : [%call_pos]) x = create ~here "min" (Date.to_string x)
-let max_date ~(here : [%call_pos]) x = create ~here "max" (Date.to_string x)
-let min_date_time ~(here : [%call_pos]) x = create ~here "min" (Date.to_string x ^ "T00:00")
-let max_date_time ~(here : [%call_pos]) x = create ~here "max" (Date.to_string x ^ "T23:59")
-let colspan ~(here : [%call_pos]) x = create ~here "colspan" (Int.to_string x)
-let rowspan ~(here : [%call_pos]) x = create ~here "rowspan" (Int.to_string x)
-let rows ~(here : [%call_pos]) x = create ~here "rows" (Int.to_string x)
-let cols ~(here : [%call_pos]) x = create ~here "cols" (Int.to_string x)
-let draggable ~(here : [%call_pos]) b = create ~here "draggable" (Bool.to_string b)
 
 (* Type IDs and Event handlers from original *)
 module Type_id = struct
@@ -201,30 +155,6 @@ module Unmerged_warning_mode = struct
 end
 
 (* Multi-attribute utilities *)
-module Multi = struct
-  type nonrec t = t list
-
-  let map_style ~(here : [%call_pos]) t ~f =
-    [ Many_only_merge_classes_and_styles
-        { attrs = t; map_styles = f; map_classes = Fn.id; here }
-    ]
-  ;;
-
-  let add_class ~(here : [%call_pos]) t c =
-    [ Many_only_merge_classes_and_styles
-        { attrs = t; map_styles = Fn.id; map_classes = (fun cs -> c :: cs); here }
-    ]
-  ;;
-
-  let add_style t s = map_style t ~f:(fun ss -> Css_gen.combine ss s)
-
-  let merge_classes_and_styles ~(here : [%call_pos]) t =
-    [ Many_only_merge_classes_and_styles
-        { attrs = t; map_styles = Fn.id; map_classes = Fn.id; here }
-    ]
-  ;;
-end
-
 (* CSS variable hook implementation *)
 module Css_var_hook = Hooks.Make (struct
     open Js_of_ocaml
