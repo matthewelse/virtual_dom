@@ -352,7 +352,7 @@ let%expect_test "not merged" =
   [%expect
     {|
     ("WARNING: not combining handlers" (name click)
-     (here test/trigger.ml:339:12))
+     (here test/trigger.ml:340:12))
     6
     |}]
 ;;
@@ -403,7 +403,7 @@ let%expect_test "add class in the middle of a [many]" =
   [%expect
     {|
     ("WARNING: not combining handlers" (name click)
-     (here test/trigger.ml:388:11))
+     (here test/trigger.ml:390:11))
     1 3 4
     |}]
 ;;
