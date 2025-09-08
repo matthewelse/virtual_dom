@@ -342,7 +342,8 @@ let%expect_test "later attributes override earlier ones" =
        []);
   [%expect
     {|
-    ("WARNING: not combining attributes" (name id))
+    ("WARNING: not combining attributes" (name id)
+     (here test/test_to_string.ml:341:64))
     (Element ((tag_name div) (attributes ((id final-id)))))
     ----------------------
     <div id="final-id"> </div>
@@ -362,7 +363,8 @@ let%expect_test "later properties override earlier ones" =
        []);
   [%expect
     {|
-    ("WARNING: not combining properties" (name prop))
+    ("WARNING: not combining properties" (name prop)
+     (here test/test_to_string.ml:359:17))
     (Element ((tag_name div) (string_properties ((prop final-prop)))))
     ----------------------
     <div #prop="final-prop"> </div>
@@ -376,8 +378,10 @@ let%expect_test "no merging without [many]" =
        []);
   [%expect
     {|
-    ("WARNING: not combining classes" (first (a)) (second (b)))
-    ("WARNING: not combining classes" (first (b)) (second (c)))
+    ("WARNING: not combining classes" (first (a)) (second (b))
+     (here test/test_to_string.ml:375:22))
+    ("WARNING: not combining classes" (first (b)) (second (c))
+     (here test/test_to_string.ml:375:22))
     (Element ((tag_name div) (attributes ((class c)))))
     ----------------------
     <div class="c"> </div>
@@ -392,8 +396,10 @@ let%expect_test "merging only within [many]" =
        []);
   [%expect
     {|
-    ("WARNING: not combining classes" (first (a)) (second (b)))
-    ("WARNING: not combining classes" (first (b)) (second (c)))
+    ("WARNING: not combining classes" (first (a)) (second (b))
+     (here test/test_to_string.ml:391:17))
+    ("WARNING: not combining classes" (first (b)) (second (c))
+     (here test/test_to_string.ml:391:17))
     (Element ((tag_name div) (attributes ((class c)))))
     ----------------------
     <div class="c"> </div>
@@ -527,7 +533,8 @@ let%expect_test "[many_without_merge] inside merge" =
   show view;
   [%expect
     {|
-    ("WARNING: not combining classes" (first (b)) (second (c)))
+    ("WARNING: not combining classes" (first (b)) (second (c))
+     (here test/test_to_string.ml:524:29))
     (Element ((tag_name div) (attributes ((class "a c d")))))
     ----------------------
     <div class="a c d"> </div>
@@ -545,7 +552,8 @@ let%expect_test "[many_without_merge] inside merge" =
   show view;
   [%expect
     {|
-    ("WARNING: not combining classes" (first (b)) (second (c)))
+    ("WARNING: not combining classes" (first (b)) (second (c))
+     (here test/test_to_string.ml:541:31))
     (Element ((tag_name div) (attributes ((class "a c d")))))
     ----------------------
     <div class="a c d"> </div>
@@ -567,9 +575,12 @@ let%expect_test "[many_without_merge] inside merge" =
   show view;
   [%expect
     {|
-    ("WARNING: not combining classes" (first (b)) (second (ba bb)))
-    ("WARNING: not combining classes" (first (baa)) (second (bab)))
-    ("WARNING: not combining classes" (first (ba bb)) (second (bab c)))
+    ("WARNING: not combining classes" (first (b)) (second (ba bb))
+     (here test/test_to_string.ml:558:14))
+    ("WARNING: not combining classes" (first (baa)) (second (bab))
+     (here test/test_to_string.ml:561:31))
+    ("WARNING: not combining classes" (first (ba bb)) (second (bab c))
+     (here test/test_to_string.ml:558:14))
     (Element ((tag_name div) (attributes ((class "a bab c d")))))
     ----------------------
     <div class="a bab c d"> </div>

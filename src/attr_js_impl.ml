@@ -23,10 +23,23 @@ module Raw_attrs = struct
   type string = Platform_string.t
 
   let create = Raw.Attrs.create
-  let has_property attrs str = Raw.Attrs.has_property attrs str
-  let has_attribute attrs str = Raw.Attrs.has_attribute attrs str
-  let set_property attrs str value = Raw.Attrs.set_property attrs str value
-  let set_attribute attrs str value = Raw.Attrs.set_attribute attrs str value
+  let has_property attrs str = Raw.Attrs.has_property attrs (Js.string str)
+
+  let has_attribute attrs name =
+    let js_name = Js.string name in
+    Raw.Attrs.has_attribute attrs js_name
+  ;;
+
+  let set_property attrs name value =
+    match name with
+    | "value" ->
+      let softSetHook x : Js.Unsafe.any = Js.Unsafe.global ## SoftSetHook x in
+      let value = softSetHook value in
+      Raw.Attrs.set_property attrs (Js.string "value") value
+    | _ -> Raw.Attrs.set_property attrs (Js.string name) value
+  ;;
+
+  let set_attribute attrs str value = Raw.Attrs.set_attribute attrs (Js.string str) value
   let to_value (attrs : Raw.Attrs.t) = (attrs :> Js.Unsafe.any)
 end
 
@@ -168,6 +181,7 @@ module Hook_system = struct
   type value = Value.t
 
   let pack hook = Js.Unsafe.inject (Hooks.pack hook)
+  let combine = Hooks.combine
 end
 
 module Dom_float_impl = struct

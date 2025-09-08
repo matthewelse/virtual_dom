@@ -22,7 +22,6 @@ end
 module type Raw_attrs = sig
   type t
   type value
-  type string
 
   val create : unit -> t
   val has_property : t -> string -> bool
@@ -50,6 +49,7 @@ module type Hook_system = sig
   type value
 
   val pack : t -> value
+  val combine : t -> t -> t
 end
 
 (** Abstract event types for different categories of DOM events *)
@@ -86,10 +86,7 @@ end
 module type Attr_deps = sig
   module Value : Value
   module Platform_string : Platform_string
-
-  module Raw_attrs :
-    Raw_attrs with type value = Value.t and type string = Platform_string.t
-
+  module Raw_attrs : Raw_attrs with type value = Value.t
   module Event_handler : Event_handler with type value = Value.t
   module Hook_system : Hook_system with type value = Value.t
   module Dom_float : Dom_float_intf.S

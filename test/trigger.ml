@@ -190,7 +190,8 @@ let%expect_test "not merged " =
        ~arg:5;
   [%expect
     {|
-    ("WARNING: not combining hooks" (name not-so-unique-name))
+    ("WARNING: not combining hooks" (name not-so-unique-name)
+     (here test/trigger.ml:177:12))
     5
     |}]
 ;;
@@ -350,7 +351,8 @@ let%expect_test "not merged" =
   |> Node_helpers.User_actions.click_on;
   [%expect
     {|
-    ("WARNING: not combining handlers" (name click))
+    ("WARNING: not combining handlers" (name click)
+     (here test/trigger.ml:339:12))
     6
     |}]
 ;;
@@ -400,7 +402,8 @@ let%expect_test "add class in the middle of a [many]" =
   |> Node_helpers.User_actions.click_on;
   [%expect
     {|
-    ("WARNING: not combining handlers" (name click))
+    ("WARNING: not combining handlers" (name click)
+     (here test/trigger.ml:388:11))
     1 3 4
     |}]
 ;;
